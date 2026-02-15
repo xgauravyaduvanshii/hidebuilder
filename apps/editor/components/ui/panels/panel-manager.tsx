@@ -1,0 +1,38 @@
+'use client'
+
+import { AnyNodeId, useScene } from '@hide-builder/core'
+import { useViewer } from '@hide-builder/viewer'
+import useEditor from '@/store/use-editor'
+import { ItemPanel } from './item-panel'
+import { ReferencePanel } from './reference-panel'
+import { RoofPanel } from './roof-panel'
+import { SlabPanel } from './slab-panel'
+
+export function PanelManager() {
+  const selectedIds = useViewer((s) => s.selection.selectedIds)
+  const selectedReferenceId = useEditor((s) => s.selectedReferenceId)
+  const nodes = useScene((s) => s.nodes)
+
+  // Show reference panel if a reference is selected
+  if (selectedReferenceId) {
+    return <ReferencePanel />
+  }
+
+  // Show appropriate panel based on selected node type
+  if (selectedIds.length === 1) {
+    const selectedNode = selectedIds[0]
+    const node = nodes[selectedNode as AnyNodeId]
+    if (node) {
+      switch (node.type) {
+        case 'item':
+          return <ItemPanel />
+        case 'roof':
+          return <RoofPanel />
+        case 'slab':
+          return <SlabPanel />
+      }
+    }
+  }
+
+  return null
+}
